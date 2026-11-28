@@ -28,7 +28,7 @@ MachineDeclaration {
 }
 
 MachineBlock {
-  "{" (ActionDeclaration | GuardDeclaration | EventDeclaration | InputDeclaration | StateDeclaration)* "}"
+  "{" (ActionDeclaration | GuardDeclaration | EventDeclaration | InputDeclaration | StateDeclaration | View)* "}"
 }
 
 // `event name` or `event name(Type)`. A contextual keyword, as `event` is
@@ -64,7 +64,8 @@ StateBlock {
     DelayTransition |
     LocalTransition |
     InvokeDeclaration |
-    MachineDeclaration
+    MachineDeclaration |
+    View
   )* "}"
 }
 
@@ -211,6 +212,35 @@ reference {
   Symbol
 }
 
+// Views: `view { ... }` in a machine, and a state's part of it,
+// `view(name) { ... }`. The markup is HTML, with Lucy's values in it:
+// {key} in text or as an attribute's value, and {part(name)}. The markup's
+// tokens come from the tokenizer in lib/tokens.js, which knows from the
+// parse state whether it is in text or in a tag. Tags are tokens, not
+// matched elements: a view is checked by the compiler, not here.
+
+View {
+  ckw<"view"> ("(" VariableName ")")? ViewBody
+}
+
+ViewBody {
+  "{" (Text | HtmlComment | ViewValue | Tag)* "}"
+}
+
+// <p class="x" title={key}>, </p>, <input />
+Tag {
+  TagMark TagName Attribute* TagMark
+}
+
+Attribute {
+  AttributeName ("=" (AttributeValue | ViewValue))?
+}
+
+// {key}, {part(name)}
+ViewValue {
+  "{" (PropertyName | ckw<"part"> "(" VariableName ")") "}"
+}
+
 VariableName { identifier }
 VariableDefinition { identifier }
 PropertyName { identifier }
@@ -231,6 +261,10 @@ kw<term> { @specialize[@name={term}]<identifier, term> }
 // Contextual keywords, which are names elsewhere.
 
 ckw<term> { @extend[@name={term}]<identifier, term> }
+
+// The markup's tokens. Declared before @tokens, so that in a view they
+// come before spaces and comments.
+@external tokens markup from "./tokens.js" { Text, HtmlComment, TagMark, TagName, AttributeName, AttributeValue }
 
 @skip { space | newline | LineComment | BlockComment }
 

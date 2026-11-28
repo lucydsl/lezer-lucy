@@ -1,6 +1,6 @@
 {
   "name": "@lucy/lezer-lucy",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "A Lucy lezer grammar",
   "type": "module",
   "main": "lib/parser.js",
