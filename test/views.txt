@@ -1,0 +1,71 @@
+# A view in a machine: text, attributes bound to keys, events and a part
+
+machine greeter {
+  initial state idle {
+    rename => assign(name)
+  }
+
+  view {
+    <p class="greeting">Hello {name}</p>
+    <input value={name} on:input={rename}>
+    {part(status)}
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  StateDeclaration(initial, state, VariableDefinition, StateBlock(
+    EventTransition(VariableName, Arrow, InlineAssign(assign, VariableName)))),
+  View(view, ViewBody(
+    Text,
+    Tag(TagMark, TagName, Attribute(AttributeName, AttributeValue), TagMark),
+    Text,
+    ViewValue(PropertyName),
+    Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName, Attribute(AttributeName, ViewValue(PropertyName)), Attribute(AttributeName, ViewValue(PropertyName)), TagMark),
+    Text,
+    ViewValue(part, VariableName),
+    Text)))))
+
+# A state's part, a self-closing tag and an HTML comment
+
+machine form {
+  state saving {
+    done => editing
+    view(status) {
+      <!-- shown while saving -->
+      <p>Saving <progress max={total} /></p>
+    }
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  StateDeclaration(state, VariableDefinition, StateBlock(
+    EventTransition(VariableName, Arrow, VariableName),
+    View(view, VariableName, ViewBody(
+      Text,
+      HtmlComment,
+      Text,
+      Tag(TagMark, TagName, TagMark),
+      Text,
+      Tag(TagMark, TagName, Attribute(AttributeName, ViewValue(PropertyName)), TagMark),
+      Tag(TagMark, TagName, TagMark),
+      Text)))))))
+
+# `view` is still an event's name in a state
+
+machine m {
+  initial state idle {
+    view => idle
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  StateDeclaration(initial, state, VariableDefinition, StateBlock(
+    EventTransition(VariableName, Arrow, VariableName))))))
