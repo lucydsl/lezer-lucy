@@ -66,3 +66,47 @@ Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
     EventTransition(VariableName, Arrow, VariableName),
     EventTransition(VariableName, Arrow, InlineSend(send, VariableName, VariableName), Arrow, VariableName))),
   StateDeclaration(state, VariableDefinition, StateBlock))))
+
+# Clearing, trimming, and a list from an array
+
+use './host.js' { linesOf }
+
+machine screen {
+  action wipe = clear(lines)
+
+  initial state ready {
+    print => append(lines, each(event.data, spawn(line) {
+      text = item.text
+      kind = item.style.kind
+      screen = self
+    })) => trim(lines, 100)
+    load => clear(lines) => append(lines, each(linesOf, spawn(line) {
+      text = item
+    }))
+    fill => append(lines, each(:linesOf, spawn(line)))
+    reset => wipe
+  }
+}
+
+==>
+
+Program(UseDeclaration(use, String, UseGroup(VariableDefinition)),
+  MachineDeclaration(machine, VariableDefinition, MachineBlock(ActionDeclaration(action, VariableDefinition, InlineClear(clear, VariableName)),
+  StateDeclaration(initial, state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineAppend(append, VariableName, Each(each, MemberValue(VariableName, PropertyName), InlineSpawn(spawn, VariableName, SpawnBlock(SpawnInput(PropertyName, MemberValue(VariableName, PropertyName)), SpawnInput(PropertyName, MemberValue(VariableName, PropertyName, PropertyName)), SpawnInput(PropertyName, VariableName))))), Arrow, InlineTrim(trim, VariableName, Number)),
+  EventTransition(VariableName, Arrow, InlineClear(clear, VariableName), Arrow, InlineAppend(append, VariableName, Each(each, VariableName, InlineSpawn(spawn, VariableName, SpawnBlock(SpawnInput(PropertyName, VariableName)))))),
+  EventTransition(VariableName, Arrow, InlineAppend(append, VariableName, Each(each, Symbol, InlineSpawn(spawn, VariableName)))),
+  EventTransition(VariableName, Arrow, VariableName))))))
+
+# `clear` and `trim` are still names of events
+
+machine log {
+  initial state ready {
+    clear => clear(entries) => ready
+    trim => trim(entries, 10)
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(StateDeclaration(initial, state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineClear(clear, VariableName), Arrow, VariableName),
+  EventTransition(VariableName, Arrow, InlineTrim(trim, VariableName, Number)))))))
