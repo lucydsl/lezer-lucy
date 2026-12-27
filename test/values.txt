@@ -1,0 +1,117 @@
+# Literals wherever a value goes
+
+machine session {
+  initial state introducing {
+    @entry => assign(status, '–') => assign(done, false) => assign(count, 0)
+    => ready
+  }
+
+  state ready {
+    half => assign(ratio, 0.5) => assign(offset, -2)
+    reset => assign(user, null) => assign(note, 'it\'s "quoted"\n')
+    yes => assign(done, true)
+    make => assign(counter, spawn(counter) {
+      label = "Clicks"
+      step = 2
+    })
+    tell => send(parent, told, 'hello')
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(StateDeclaration(initial, state, VariableDefinition, StateBlock(LocalTransition(LocalName, Arrow, InlineAssign(assign, VariableName, String), Arrow, InlineAssign(assign, VariableName, Boolean(false)), Arrow, InlineAssign(assign, VariableName, Number)),
+  ImmediateTransition(ImmediateArrow, VariableName))),
+  StateDeclaration(state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineAssign(assign, VariableName, Number), Arrow, InlineAssign(assign, VariableName, Number)),
+  EventTransition(VariableName, Arrow, InlineAssign(assign, VariableName, Null(null)), Arrow, InlineAssign(assign, VariableName, String)),
+  EventTransition(VariableName, Arrow, InlineAssign(assign, VariableName, Boolean(true))),
+  EventTransition(VariableName, Arrow, InlineAssign(assign, VariableName, InlineSpawn(spawn, VariableName, SpawnBlock(SpawnInput(PropertyName, String), SpawnInput(PropertyName, Number))))),
+  EventTransition(VariableName, Arrow, InlineSend(send, VariableName, VariableName, String)))))))
+
+# Paths of any depth, and ! in guards
+
+machine session {
+  initial state idle {
+    login => guard(event.data.ok) => assign(name, event.data.user.name) => active
+    login => guard(!event.data.ok) => idle
+  }
+
+  state active {
+    rename => guard(!locked) => assign(copy, context.user.name) => active
+    report => send(parent, reported, context.user.name)
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(StateDeclaration(initial, state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineGuard(guard, MemberValue(VariableName, PropertyName, PropertyName)), Arrow, InlineAssign(assign, VariableName, MemberValue(VariableName, PropertyName, PropertyName, PropertyName)), Arrow, VariableName),
+  EventTransition(VariableName, Arrow, InlineGuard(guard, Not(MemberValue(VariableName, PropertyName, PropertyName))), Arrow, VariableName))),
+  StateDeclaration(state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineGuard(guard, Not(VariableName)), Arrow, InlineAssign(assign, VariableName, MemberValue(VariableName, PropertyName, PropertyName)), Arrow, VariableName),
+  EventTransition(VariableName, Arrow, InlineSend(send, VariableName, VariableName, MemberValue(VariableName, PropertyName, PropertyName))))))))
+
+# Inputs with defaults
+
+machine timer {
+  input label(string) = 'Untitled'
+  input seconds = 60
+  input running = false
+  input owner
+
+  initial state idle {}
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(InputDeclaration(input, VariableDefinition, InputType(TypeName), String),
+  InputDeclaration(input, VariableDefinition, Number),
+  InputDeclaration(input, VariableDefinition, Boolean(false)),
+  InputDeclaration(input, VariableDefinition),
+  StateDeclaration(initial, state, VariableDefinition, StateBlock))))
+
+# Literals, paths and ! in a view
+
+machine timer {
+  view {
+    <h1 title={'Say "hi"'} data-size={3} open={true}>{label}{' '}{null}</h1>
+    <p hidden={!running}>{user.name}, {items.length} items</p>
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(View(view, ViewBody(Text,
+  Tag(TagMark,
+  TagName, Attribute(AttributeName,
+  ViewValue(String)), Attribute(AttributeName,
+  ViewValue(Number)), Attribute(AttributeName,
+  ViewValue(Boolean(true))),
+  TagMark),
+  ViewValue(PropertyName),
+  ViewValue(String),
+  ViewValue(Null(null)),
+  Tag(TagMark,
+  TagName,
+  TagMark),
+  Text,
+  Tag(TagMark,
+  TagName, Attribute(AttributeName,
+  ViewValue(Not(VariableName))),
+  TagMark),
+  ViewValue(MemberValue(VariableName, PropertyName)),
+  Text,
+  ViewValue(MemberValue(VariableName, PropertyName)),
+  Text,
+  Tag(TagMark,
+  TagName,
+  TagMark),
+  Text)))))
+
+# A key named like a keyword
+
+state ready {
+  go => assign(state, 'busy') => assign(context, "{}")
+}
+
+==>
+
+Program(StateDeclaration(state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineAssign(assign, state, String), Arrow, InlineAssign(assign, VariableName, String)))))

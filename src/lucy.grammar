@@ -42,9 +42,10 @@ EventType {
 }
 
 // `input name` or `input name(Type)`: a key of the context that whoever
-// creates the machine supplies. A contextual keyword, like `event`.
+// creates the machine supplies. A contextual keyword, like `event`. It can
+// have a default, a literal: `input label(string) = 'Untitled'`.
 InputDeclaration {
-  ckw<"input"> VariableDefinition InputType?
+  ckw<"input"> VariableDefinition InputType? ("=" literal)?
 }
 
 InputType {
@@ -80,7 +81,7 @@ InvokeBlock {
 }
 
 ActionDeclaration {
-  kw<"action"> VariableDefinition "=" (reference | InlineAssign | InlineSend | InlineAppend | InlineRemove)
+  kw<"action"> VariableDefinition "=" (reference | InlineAssign | InlineSend | InlineAppend | InlineRemove | InlineClear | InlineTrim)
 }
 
 GuardDeclaration {
@@ -130,6 +131,8 @@ step {
   InlineSend |
   InlineAppend |
   InlineRemove |
+  InlineClear |
+  InlineTrim |
   VariableName |
   Target
 }
@@ -145,16 +148,24 @@ Delay {
   kw<"delay"> "(" (Number | reference) ")"
 }
 
+// guard(:ok), guard(done), a path, guard(event.data.ok), or either
+// negated, guard(!done).
 InlineGuard {
-  kw<"guard"> "(" reference ")"
+  kw<"guard"> "(" (reference | MemberValue | Not) ")"
+}
+
+// !done, !event.data.ok: the one operator, on a key or a path.
+Not {
+  "!" (VariableName | MemberValue)
 }
 
 InlineAction {
   kw<"action"> "(" reference ")"
 }
 
+// The key can be named like a keyword: assign(state, 'idle').
 InlineAssign {
-  kw<"assign"> "(" VariableName ("," (reference | InlineSpawn))? ")"
+  kw<"assign"> "(" (VariableName | keywordAsName) ("," (value | InlineSpawn))? ")"
 }
 
 InlineSpawn {
@@ -178,22 +189,51 @@ SpawnInput {
   PropertyName "=" value
 }
 
-// A value is a reference, never an expression.
+// A value is named, never computed: a literal, a path or a reference.
 value {
+  literal |
   MemberValue |
   reference
 }
 
-// event.data or context.key. self, parent and functions are references.
+literal {
+  String |
+  Number |
+  Boolean |
+  Null
+}
+
+Boolean { kw<"true"> | kw<"false"> }
+
+Null { kw<"null"> }
+
+// A path: event.data, context.key, event.data.user.name, item.text. self,
+// parent, item and functions are references.
 MemberValue {
-  VariableName "." PropertyName
+  VariableName ("." PropertyName)+
 }
 
 // append(todos, spawn(todoItem)): add what is spawned to a list. `append`
 // and `remove` are contextual keywords: an event can still be called
 // either.
 InlineAppend {
-  ckw<"append"> "(" VariableName "," InlineSpawn ")"
+  ckw<"append"> "(" VariableName "," (InlineSpawn | Each) ")"
+}
+
+// each(context.items, spawn(row) { text = item.text }): a machine for each
+// element of an array, `item` being the element in the spawn's block.
+Each {
+  ckw<"each"> "(" (MemberValue | reference) "," InlineSpawn ")"
+}
+
+// clear(todos): stop every machine in a list and empty it.
+InlineClear {
+  ckw<"clear"> "(" VariableName ")"
+}
+
+// trim(log, 200): keep the newest 200 and stop the rest.
+InlineTrim {
+  ckw<"trim"> "(" VariableName "," Number ")"
 }
 
 // remove(todos, event.data): stop a machine and take it out of a list.
@@ -236,9 +276,9 @@ Attribute {
   AttributeName ("=" (AttributeValue | ViewValue))?
 }
 
-// {key}, {part(name)}
+// {key}, {user.name}, {!running}, {'text'}, {part(name)}
 ViewValue {
-  "{" (PropertyName | ckw<"part"> "(" VariableName ")") "}"
+  "{" (PropertyName | MemberValue | Not | literal | ckw<"part"> "(" VariableName ")") "}"
 }
 
 VariableName { identifier }
@@ -294,8 +334,8 @@ ckw<term> { @extend[@name={term}]<identifier, term> }
 
   LocalName { "@" word }
 
-  // 200, 2s, 1m.
-  Number { std.digit+ $[sm]* }
+  // 200, 2s, 1m, -1, 2.5.
+  Number { "-"? std.digit+ ("." std.digit+)? $[sm]* }
 
   String {
     '"' (![\\\n"] | "\\" _)* '"'? |
@@ -306,7 +346,7 @@ ckw<term> { @extend[@name={term}]<identifier, term> }
 
   @precedence { ImmediateArrow, newline }
 
-  "(" ")" "{" "}" "," "=" "."
+  "(" ")" "{" "}" "," "=" "." "!"
 }
 
 @detectDelim
