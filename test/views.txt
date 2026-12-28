@@ -69,3 +69,35 @@ machine m {
 Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
   StateDeclaration(initial, state, VariableDefinition, StateBlock(
     EventTransition(VariableName, Arrow, VariableName))))))
+
+# Mixed attributes: values in a quoted attribute's text
+
+machine card {
+  view {
+    <div class="card card--{status} {focus}" data-note='say "hi" {user.name}' title="{'{'}x{'}'}">
+      <a href="/u/{user.id}?tab={tab}&page=2" class="{a}{b}" on:click={go}>{user.name}</a>
+    </div>
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  View(view, ViewBody(
+    Text,
+    Tag(TagMark, TagName,
+      Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(PropertyName), AttributeValue, ViewValue(PropertyName), AttributeValue)),
+      Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(MemberValue(VariableName, PropertyName)), AttributeValue)),
+      Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(String), AttributeValue, ViewValue(String), AttributeValue)),
+      TagMark),
+    Text,
+    Tag(TagMark, TagName,
+      Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(MemberValue(VariableName, PropertyName)), AttributeValue, ViewValue(PropertyName), AttributeValue)),
+      Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(PropertyName), ViewValue(PropertyName), AttributeValue)),
+      Attribute(AttributeName, ViewValue(PropertyName)),
+      TagMark),
+    ViewValue(MemberValue(VariableName, PropertyName)),
+    Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName, TagMark),
+    Text)))))

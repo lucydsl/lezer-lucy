@@ -110,3 +110,29 @@ machine log {
 
 Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(StateDeclaration(initial, state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineClear(clear, VariableName), Arrow, VariableName),
   EventTransition(VariableName, Arrow, InlineTrim(trim, VariableName, Number)))))))
+
+# stop(key) as a step and a named action, and a state called stop
+
+machine console {
+  action halt = stop(external)
+
+  initial state running {
+    exit => stop(link) => idle
+  }
+
+  state idle {
+    halt => stop
+  }
+
+  state stop {}
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  ActionDeclaration(action, VariableDefinition, InlineStop(stop, VariableName)),
+  StateDeclaration(initial, state, VariableDefinition, StateBlock(
+    EventTransition(VariableName, Arrow, InlineStop(stop, VariableName), Arrow, VariableName))),
+  StateDeclaration(state, VariableDefinition, StateBlock(
+    EventTransition(VariableName, Arrow, VariableName))),
+  StateDeclaration(state, VariableDefinition, StateBlock))))

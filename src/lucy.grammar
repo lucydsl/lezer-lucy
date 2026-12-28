@@ -81,7 +81,7 @@ InvokeBlock {
 }
 
 ActionDeclaration {
-  kw<"action"> VariableDefinition "=" (reference | InlineAssign | InlineSend | InlineAppend | InlineRemove | InlineClear | InlineTrim)
+  kw<"action"> VariableDefinition "=" (reference | InlineAssign | InlineSend | InlineAppend | InlineRemove | InlineClear | InlineTrim | InlineStop)
 }
 
 GuardDeclaration {
@@ -133,6 +133,7 @@ step {
   InlineRemove |
   InlineClear |
   InlineTrim |
+  InlineStop |
   VariableName |
   Target
 }
@@ -236,6 +237,12 @@ InlineTrim {
   ckw<"trim"> "(" VariableName "," Number ")"
 }
 
+// stop(link): stop the machine a key holds and set the key to null. stop
+// is a keyword only here, so a state called stop is still a target.
+InlineStop {
+  ckw<"stop"> "(" VariableName ")"
+}
+
 // remove(todos, event.data): stop a machine and take it out of a list.
 InlineRemove {
   ckw<"remove"> "(" VariableName "," MemberValue ")"
@@ -254,7 +261,8 @@ reference {
 
 // Views: `view { ... }` in a machine, and a state's part of it,
 // `view(name) { ... }`. The markup is HTML, with Lucy's values in it:
-// {key} in text or as an attribute's value, and {part(name)}. The markup's
+// {key} in text, as an attribute's value or in its quoted text, and
+// {part(name)}. The markup's
 // tokens come from the tokenizer in lib/tokens.js, which knows from the
 // parse state whether it is in text or in a tag. Tags are tokens, not
 // matched elements: a view is checked by the compiler, not here.
@@ -273,8 +281,18 @@ Tag {
 }
 
 Attribute {
-  AttributeName ("=" (AttributeValue | ViewValue))?
+  AttributeName ("=" (AttributeValue<quoted> | ViewValue | MixedValue))?
 }
+
+// A quoted value with values in its text: class="cell cell--{status}".
+// The text around them is AttributeValue too; the tokenizer knows from the
+// parse which quote it is in.
+MixedValue {
+  AttributeValue<doubleOpen> ViewValue (AttributeValue<doubleText>? ViewValue)* AttributeValue<doubleClose> |
+  AttributeValue<singleOpen> ViewValue (AttributeValue<singleText>? ViewValue)* AttributeValue<singleClose>
+}
+
+AttributeValue<piece> { piece }
 
 // {key}, {user.name}, {!running}, {'text'}, {part(name)}
 ViewValue {
@@ -304,7 +322,10 @@ ckw<term> { @extend[@name={term}]<identifier, term> }
 
 // The markup's tokens. Declared before @tokens, so that in a view they
 // come before spaces and comments.
-@external tokens markup from "./tokens.js" { Text, HtmlComment, TagMark, TagName, AttributeName, AttributeValue }
+@external tokens markup from "./tokens.js" {
+  Text, HtmlComment, TagMark, TagName, AttributeName, quoted,
+  doubleOpen, doubleText, doubleClose, singleOpen, singleText, singleClose
+}
 
 @skip { space | newline | LineComment | BlockComment }
 
