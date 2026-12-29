@@ -262,7 +262,7 @@ reference {
 // Views: `view { ... }` in a machine, and a state's part of it,
 // `view(name) { ... }`. The markup is HTML, with Lucy's values in it:
 // {key} in text, as an attribute's value or in its quoted text, and
-// {part(name)}. The markup's
+// {part(name)}, and attributes of Lucy's own: on:, set: and ref:. The markup's
 // tokens come from the tokenizer in lib/tokens.js, which knows from the
 // parse state whether it is in text or in a tag. Tags are tokens, not
 // matched elements: a view is checked by the compiler, not here.
@@ -280,8 +280,11 @@ Tag {
   TagMark TagName Attribute* TagMark
 }
 
+// A name with a colon is Lucy's when it starts with on:, set: or ref:
+// (on:click={go}, set:html={code}, ref:editor), and that prefix is a
+// LucyPrefix; any other prefix is the HTML name's, xlink:href.
 Attribute {
-  AttributeName ("=" (AttributeValue<quoted> | ViewValue | MixedValue))?
+  LucyPrefix? AttributeName ("=" (AttributeValue<quoted> | ViewValue | MixedValue))?
 }
 
 // A quoted value with values in its text: class="cell cell--{status}".
@@ -323,7 +326,7 @@ ckw<term> { @extend[@name={term}]<identifier, term> }
 // The markup's tokens. Declared before @tokens, so that in a view they
 // come before spaces and comments.
 @external tokens markup from "./tokens.js" {
-  Text, HtmlComment, TagMark, TagName, AttributeName, quoted,
+  Text, HtmlComment, TagMark, TagName, AttributeName, LucyPrefix, quoted,
   doubleOpen, doubleText, doubleClose, singleOpen, singleText, singleClose
 }
 
