@@ -147,3 +147,25 @@ Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
     Text,
     Tag(TagMark, TagName, TagMark),
     Text)))))
+
+# is(state) as an attribute's value and as text
+
+machine tabs {
+  initial state js {}
+
+  view {
+    <button aria-selected={is(js)}>{is(js)}</button>
+    <pre hidden={!is(files, lucy)}></pre>
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  StateDeclaration(initial, state, VariableDefinition, StateBlock),
+  View(view, ViewBody(Text,
+    Tag(TagMark, TagName, Attribute(AttributeName, ViewValue(Is(is, VariableName))), TagMark),
+    ViewValue(Is(is, VariableName)),
+    Tag(TagMark, TagName, TagMark), Text,
+    Tag(TagMark, TagName, Attribute(AttributeName, ViewValue(Not(Is(is, VariableName, VariableName)))), TagMark),
+    Tag(TagMark, TagName, TagMark), Text)))))

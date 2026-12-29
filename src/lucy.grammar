@@ -149,15 +149,23 @@ Delay {
   kw<"delay"> "(" (Number | reference) ")"
 }
 
-// guard(:ok), guard(done), a path, guard(event.data.ok), or either
-// negated, guard(!done).
+// guard(:ok), guard(done), a path, guard(event.data.ok), a state,
+// guard(is(tabs, js)), or any of those negated, guard(!done).
 InlineGuard {
-  kw<"guard"> "(" (reference | MemberValue | Not) ")"
+  kw<"guard"> "(" (reference | MemberValue | Not | Is) ")"
 }
 
-// !done, !event.data.ok: the one operator, on a key or a path.
+// !done, !event.data.ok, !is(js): the one operator, on a key, a path or a
+// state test.
 Not {
-  "!" (VariableName | MemberValue)
+  "!" (VariableName | MemberValue | Is)
+}
+
+// is(js), is(live.compiling), is(tabs, js): true while the machine, or the
+// machine kept in a key, is in the state. `is` is a keyword only here, so
+// a state or event called is still works.
+Is {
+  ckw<"is"> "(" (VariableName ",")? (VariableName | Target) ")"
 }
 
 InlineAction {
@@ -297,9 +305,9 @@ MixedValue {
 
 AttributeValue<piece> { piece }
 
-// {key}, {user.name}, {!running}, {'text'}, {part(name)}
+// {key}, {user.name}, {!running}, {is(js)}, {'text'}, {part(name)}
 ViewValue {
-  "{" (PropertyName | MemberValue | Not | literal | ckw<"part"> "(" VariableName ")") "}"
+  "{" (PropertyName | MemberValue | Not | Is | literal | ckw<"part"> "(" VariableName ")") "}"
 }
 
 VariableName { identifier }
