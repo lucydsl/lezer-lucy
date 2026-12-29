@@ -24,7 +24,7 @@ Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
     ViewValue(PropertyName),
     Tag(TagMark, TagName, TagMark),
     Text,
-    Tag(TagMark, TagName, Attribute(AttributeName, ViewValue(PropertyName)), Attribute(AttributeName, ViewValue(PropertyName)), TagMark),
+    Tag(TagMark, TagName, Attribute(AttributeName, ViewValue(PropertyName)), Attribute(LucyPrefix, AttributeName, ViewValue(PropertyName)), TagMark),
     Text,
     ViewValue(part, VariableName),
     Text)))))
@@ -94,10 +94,56 @@ Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
     Tag(TagMark, TagName,
       Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(MemberValue(VariableName, PropertyName)), AttributeValue, ViewValue(PropertyName), AttributeValue)),
       Attribute(AttributeName, MixedValue(AttributeValue, ViewValue(PropertyName), ViewValue(PropertyName), AttributeValue)),
-      Attribute(AttributeName, ViewValue(PropertyName)),
+      Attribute(LucyPrefix, AttributeName, ViewValue(PropertyName)),
       TagMark),
     ViewValue(MemberValue(VariableName, PropertyName)),
     Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName, TagMark),
+    Text)))))
+
+# set:html and ref: (liblucy 0.15); other prefixes are HTML's
+
+machine cell {
+  view {
+    <pre class="code" set:html={code}></pre>
+    <div set:html={output.html}></div>
+    <textarea ref:editor value={text}></textarea>
+    <svg ref:diagram><use xlink:href="#icon"></use></svg>
+    <button ref:go on:click={reset} xml:lang="en">reset</button>
+  }
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  View(view, ViewBody(
+    Text,
+    Tag(TagMark, TagName,
+      Attribute(AttributeName, AttributeValue),
+      Attribute(LucyPrefix, AttributeName, ViewValue(PropertyName)),
+      TagMark),
+    Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName, Attribute(LucyPrefix, AttributeName, ViewValue(MemberValue(VariableName, PropertyName))), TagMark),
+    Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName,
+      Attribute(LucyPrefix, AttributeName),
+      Attribute(AttributeName, ViewValue(PropertyName)),
+      TagMark),
+    Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName, Attribute(LucyPrefix, AttributeName), TagMark),
+    Tag(TagMark, TagName, Attribute(AttributeName, AttributeValue), TagMark),
+    Tag(TagMark, TagName, TagMark),
+    Tag(TagMark, TagName, TagMark),
+    Text,
+    Tag(TagMark, TagName,
+      Attribute(LucyPrefix, AttributeName),
+      Attribute(LucyPrefix, AttributeName, ViewValue(PropertyName)),
+      Attribute(AttributeName, AttributeValue),
+      TagMark),
     Text,
     Tag(TagMark, TagName, TagMark),
     Text)))))
