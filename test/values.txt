@@ -115,3 +115,22 @@ state ready {
 ==>
 
 Program(StateDeclaration(state, VariableDefinition, StateBlock(EventTransition(VariableName, Arrow, InlineAssign(assign, state, String), Arrow, InlineAssign(assign, VariableName, String)))))
+
+# is(state) and is(key, state) in guards, negated, and a state called is
+
+machine page {
+  initial state idle {
+    run => guard(is(tabs, js)) => guard(!is(live.compiling)) => running
+    stop => guard(is(idle)) => is
+  }
+
+  state is {}
+}
+
+==>
+
+Program(MachineDeclaration(machine, VariableDefinition, MachineBlock(
+  StateDeclaration(initial, state, VariableDefinition, StateBlock(
+    EventTransition(VariableName, Arrow, InlineGuard(guard, Is(is, VariableName, VariableName)), Arrow, InlineGuard(guard, Not(Is(is, Target(VariableName, VariableName)))), Arrow, VariableName),
+    EventTransition(VariableName, Arrow, InlineGuard(guard, Is(is, VariableName)), Arrow, VariableName))),
+  StateDeclaration(state, VariableDefinition, StateBlock))))
